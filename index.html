@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#7d4ba8">
+<title>Ai 💜</title>
+<style>
+:root{--plum:#563078;--purple:#8052a6;--lav:#c9a5e8;--pink:#f7c9dc;--cream:#fff8fc;--ink:#442b50}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:ui-rounded,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:radial-gradient(circle at 15% 10%,#fbe1ee 0,transparent 35%),radial-gradient(circle at 90% 20%,#e6d4fa 0,transparent 38%),linear-gradient(135deg,#fff7fb,#f1e6fb);display:flex;justify-content:center;padding:24px 14px 48px}
+main{width:min(100%,520px)}
+.top{display:flex;justify-content:center;margin:6px 0 18px;color:#8b5ca7;font-size:13px;letter-spacing:3px;text-transform:uppercase}
+.panel{background:#ffffffd9;border:1px solid #fff;box-shadow:0 18px 55px #754b8520;border-radius:28px;padding:26px 22px;text-align:center;backdrop-filter:blur(12px)}
+h1{font-size:clamp(34px,9vw,48px);line-height:1.08;margin:8px 0;color:var(--plum)}
+h2{font-size:27px;margin:8px 0 10px;color:var(--plum)}
+p{line-height:1.6;color:#795f83;margin:8px 0 18px}
+.heart{font-size:35px;animation:beat 1.5s infinite}
+@keyframes beat{50%{transform:scale(1.16)}}
+button,input{font:inherit}
+input{width:100%;padding:15px 16px;border:1px solid #dfc8e9;border-radius:15px;background:#fffaff;color:var(--ink);outline:none;margin:8px 0 12px}
+input:focus{border-color:var(--purple);box-shadow:0 0 0 3px #c9a5e833}
+.btn{width:100%;border:0;border-radius:16px;padding:15px 18px;background:linear-gradient(110deg,#a66bc1,#d67fae);color:white;font-weight:750;box-shadow:0 9px 22px #a66bc13d;cursor:pointer}
+.btn:active{transform:scale(.985)}
+.small{font-size:12px;color:#9a82a2}
+.hidden{display:none!important}
+.error{min-height:20px;color:#bd477b;font-size:13px}
+.progress{height:6px;background:#f0e3f4;border-radius:99px;margin:0 0 20px;overflow:hidden}
+.progress span{display:block;height:100%;width:33%;background:linear-gradient(90deg,#a66bc1,#e59abf);transition:width .3s}
+.photo-wrap{margin:18px auto 14px;width:min(100%,390px);aspect-ratio:1;border-radius:19px;overflow:hidden;background:linear-gradient(135deg,#e9c9f5,#f8d8e7);display:grid;place-items:center}
+#puzzle{width:100%;height:100%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:3px;background:#fff}
+.tile{border:0;border-radius:5px;background-size:300% 300%;cursor:pointer;position:relative;min-width:0;min-height:0}
+/* SELECTED PUZZLE PIECE */
+.tile.selected {
+    outline: 4px solid #a66bc1;
+    outline-offset: -4px;
+    z-index: 5;
+    filter: brightness(1.2);
+    transform: scale(.94);
+    box-shadow:
+        inset 0 0 0 3px #ffffff,
+        0 0 15px #a66bc1,
+        0 0 25px #d67fae;
+    animation: selectedPulse .9s ease-in-out infinite alternate;
+}
+
+@keyframes selectedPulse {
+    from {
+        filter: brightness(1.08);
+        box-shadow:
+            inset 0 0 0 3px #ffffff,
+            0 0 10px #a66bc1;
+    }
+    to {
+        filter: brightness(1.3);
+        box-shadow:
+            inset 0 0 0 3px #ffffff,
+            0 0 20px #a66bc1,
+            0 0 28px #d67fae;
+    }
+}
+.tile:focus-visible{outline:3px solid #563078}
+.tile span{position:absolute;right:5px;bottom:4px;color:white;font-size:10px;text-shadow:0 1px 4px #0008}
+.puzzle-help{font-size:13px;margin:0 0 12px}
+.actions{display:flex;gap:10px;margin-top:12px}
+.actions button{flex:1;border:1px solid #dec8e8;background:#fff8ff;color:var(--plum);padding:12px;border-radius:13px;font-weight:650;cursor:pointer}
+.gift{font-size:76px;margin:18px 0;animation:float 2.2s ease-in-out infinite}
+
+.choice-message {
+    background: linear-gradient(135deg, #f8eafa, #fff0f6);
+    border: 1px dashed #c69ad9;
+    border-radius: 16px;
+    padding: 16px;
+    margin: 18px 0;
+    color: #70458c;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.choice-message strong {
+    display: block;
+    font-size: 16px;
+    margin-bottom: 5px;
+    color: #563078;
+}
+
+@keyframes float{50%{transform:translateY(-8px)}}
+.note{background:#fff6fb;border:1px dashed #d7b4e5;border-radius:16px;padding:14px;margin:15px 0;color:#795f83;font-size:13px}
+footer{text-align:center;color:#a58eae;font-size:11px;letter-spacing:1.5px;margin-top:20px}
+
+/* BUTTON ANIMATIONS */
+button {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    transition:
+        transform .25s ease,
+        box-shadow .25s ease,
+        filter .25s ease;
+}
+
+/* Shimmer sweep for main and puzzle-control buttons */
+.btn,
+.actions button {
+    position: relative;
+}
+
+.btn::after,
+.actions button::after {
+    content: "";
+    position: absolute;
+    top: -50%;
+    left: -100%;
+    width: 45%;
+    height: 200%;
+    background: linear-gradient(
+        110deg,
+        transparent,
+        rgba(255,255,255,.55),
+        transparent
+    );
+    transform: skewX(-22deg);
+    animation: buttonShimmer 3.5s ease-in-out infinite;
+    pointer-events: none;
+}
+
+@keyframes buttonShimmer {
+    0%, 55% {
+        left: -100%;
+    }
+    100% {
+        left: 160%;
+    }
+}
+
+/* Hover animation */
+@media (hover: hover) {
+    button:hover {
+        transform: translateY(-3px) scale(1.02);
+        filter: brightness(1.06);
+    }
+
+    .btn:hover {
+        box-shadow:
+            0 12px 28px #a66bc166,
+            0 0 15px #dca8ee55;
+    }
+
+    .actions button:hover {
+        background: linear-gradient(110deg, #f8eafa, #ffeaf4);
+        box-shadow: 0 7px 17px #a66bc12b;
+    }
+
+    .tile:hover {
+        filter: brightness(1.12);
+        box-shadow: inset 0 0 0 3px #ffffffaa;
+    }
+}
+
+/* Press / click feedback */
+button:active {
+    transform: scale(.95);
+    filter: brightness(.95);
+}
+
+/* Keyboard accessibility */
+button:focus-visible {
+    outline: 3px solid #a66bc1;
+    outline-offset: 4px;
+}
+
+/* Gentle glow on the main buttons */
+.btn {
+    animation: buttonGlow 2.8s ease-in-out infinite;
+}
+
+@keyframes buttonGlow {
+    0%, 100% {
+        box-shadow: 0 9px 22px #a66bc13d;
+    }
+    50% {
+        box-shadow:
+            0 10px 28px #a66bc166,
+            0 0 14px #dca8ee55;
+    }
+}
+/* CONFETTI CELEBRATION */
+#confetti-container {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 9999;
+}
+
+.confetti {
+    position: absolute;
+    top: -20px;
+    width: 9px;
+    height: 14px;
+    opacity: 0;
+    border-radius: 2px;
+    animation: confettiFall linear forwards;
+}
+
+@keyframes confettiFall {
+    0% {
+        transform: translate3d(0, -20px, 0) rotate(0deg);
+        opacity: 1;
+    }
+    85% {
+        opacity: 1;
+    }
+    100% {
+        transform: translate3d(var(--drift), 110vh, 0)
+                   rotate(var(--spin));
+        opacity: 0;
+    }
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<div id="confetti-container"></div>
+<body>
+<main>
+  <div class="top">A little surprise made with love</div>
+  <div class="progress"><span id="progress"></span></div>
+
+  <section class="panel" id="welcome">
+    <div class="heart">💜</div>
+    <h1>For My Ai</h1>
+    <p>I made a little journey for you.<br>Ready to unlock a memory? ✨</p>
+    <p><strong>First, one little question...</strong><br>Enter our special 6-digit PIN</p>
+    <input id="anniversary" type="text" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="It's our Date!" aria-label="Anniversary date">
+    <button class="btn" id="unlock">Unlock our little surprise 💌</button>
+    <div class="error" id="error"></div>
+    <div class="small">A little secret only we know 💗</div>
+  </section>
+
+  <section class="panel hidden" id="puzzleStep">
+    <div class="heart">🧩</div>
+    <h2>Our Little Memory</h2>
+    <p>Put our picture back together. Tap two pieces to swap them!</p>
+    <div class="photo-wrap"><div id="puzzle" aria-label="3 by 3 photo puzzle"></div></div>
+    <div class="puzzle-help" id="puzzleStatus">Find the right place for every piece 💜</div>
+    <div class="actions"><button id="shuffle">Shuffle again</button><button id="reset">Reset puzzle</button></div>
+  </section>
+
+  
+<section class="panel hidden" id="giftStep">
+    <div class="heart">💖</div>
+
+    <h2>You did it, My Ai!</h2>
+
+    <p>
+        You put every piece together…
+        just like all the little moments that make us, us.
+    </p>
+
+    <div class="gift">🎁</div>
+
+    <h2>Your gift is waiting!</h2>
+
+    <div class="choice-message">
+        <strong>One more tap, ai.
+        I made something special for you. 💜</strong>
+        Pick one that you love from the collection
+        and show me the one you chose. 🥰
+    </div>
+
+    <button class="btn" id="openGift">
+        Choose Your Gift 💝
+    </button>
+
+    <div class="note">
+        No matter how many pieces life gives us,
+        I'll always choose to put ours together.
+    </div>
+</section>
+
+  <footer>MADE WITH LOVE · JUST FOR YOU 💜</footer>
+</main>
+<script>
+/* PERSONALIZE THESE SETTINGS BEFORE PUBLISHING */
+const ANNIVERSARY_PIN = "051125"; // Your special 6-digit PIN
+const GIFT_URL = "https://www.cln.com.ph/collections/cln-ballerinas";
+const PHOTO_FILE = "our-photo.jpg"; // Put your couple photo beside index.html
+
+const $ = id => document.getElementById(id);
+const sections = ["welcome","puzzleStep","giftStep"];
+function show(id){sections.forEach(s=>$(s).classList.toggle("hidden",s!==id));$("progress").style.width=id==="welcome"?"33%":id==="puzzleStep"?"66%":"100%";window.scrollTo({top:0,behavior:"smooth"});}
+$("unlock").addEventListener("click",()=>{
+  const entered=$("anniversary").value.replace(/\D/g,"");
+  const expected=ANNIVERSARY_PIN.replace(/\D/g,"");
+  if(!expected){$("error").textContent="The website creator still needs to set your PIN. 💜";return;}
+  if(entered!==expected){$("error").textContent="Not quite, love. Try our special date again. 💗";return;}
+  $("error").textContent="";show("puzzleStep");startPuzzle();
+});
+$("anniversary").addEventListener("keydown",e=>{if(e.key==="Enter")$("unlock").click();});
+$("openGift").addEventListener("click",()=>{
+  if(!/^https?:\/\//i.test(GIFT_URL)||GIFT_URL==="https://example.com"){alert("The website creator still needs to add your gift link. 💜");return;}
+  window.open(GIFT_URL,"_blank","noopener,noreferrer");
+});
+/* CONFETTI CELEBRATION */
+function launchConfetti() {
+    const container = $("confetti-container");
+    const colors = [
+        "#a66bc1",
+        "#d67fae",
+        "#f7c9dc",
+        "#c9a5e8",
+        "#ffd166",
+        "#ffffff"
+    ];
+
+    container.innerHTML = "";
+
+    for (let i = 0; i < 140; i++) {
+        const piece = document.createElement("div");
+        piece.className = "confetti";
+
+        piece.style.left = Math.random() * 100 + "vw";
+        piece.style.backgroundColor =
+            colors[Math.floor(Math.random() * colors.length)];
+
+        piece.style.setProperty(
+            "--drift",
+            (Math.random() * 240 - 120) + "px"
+        );
+
+        piece.style.setProperty(
+            "--spin",
+            (Math.random() * 1440 - 720) + "deg"
+        );
+
+        piece.style.animationDuration =
+            (3 + Math.random() * 3) + "s";
+
+        piece.style.animationDelay =
+            (Math.random() * 1.5) + "s";
+
+        container.appendChild(piece);
+    }
+
+    setTimeout(() => {
+        container.innerHTML = "";
+    }, 7000);
+}
+let order=[],selected=null,solved=false;
+const puzzle=$("puzzle");
+function startPuzzle(){
+  order=[0,1,2,3,4,5,6,7,8];for(let i=order.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+  if(order.every((v,i)=>v===i))[order[0],order[1]]=[order[1],order[0]];
+  selected=null;solved=false;renderPuzzle();
+}
+function renderPuzzle(){
+  puzzle.innerHTML="";
+  order.forEach((piece,slot)=>{
+    const b=document.createElement("button");b.className="tile"+(selected===slot?" selected":"");b.type="button";
+    const x=piece%3,y=Math.floor(piece/3);
+    b.style.backgroundImage=`url("${PHOTO_FILE}")`;b.style.backgroundPosition=`${x*50}% ${y*50}%`;
+    b.setAttribute("aria-label",`Puzzle piece ${piece+1}`);
+    b.addEventListener("click",()=>tapTile(slot));puzzle.appendChild(b);
+  });
+}
+function tapTile(slot){
+  if(solved)return;
+  if(selected===null){selected=slot;renderPuzzle();return;}
+  if(selected===slot){selected=null;renderPuzzle();return;}
+  [order[selected],order[slot]]=[order[slot],order[selected]];selected=null;renderPuzzle();
+  if(order.every((v,i)=>v===i)){
+    solved = true;
+
+    $("puzzleStatus").textContent =
+        "You completed our picture! I have one last surprise… 💜";
+
+    setTimeout(() => {
+        show("giftStep");
+        launchConfetti();
+    }, 900);
+}
+  else $("puzzleStatus").textContent="Looking good! Keep going, ai. 💗";
+}
+$("shuffle").addEventListener("click",startPuzzle);
+$("reset").addEventListener("click",()=>{order=[0,1,2,3,4,5,6,7,8];selected=null;solved=false;renderPuzzle();$("puzzleStatus").textContent="Find the right place for every piece 💜";});
+</script>
+</body>
+</html>
