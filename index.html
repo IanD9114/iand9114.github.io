@@ -59,6 +59,82 @@ input:focus{border-color:var(--purple);box-shadow:0 0 0 3px #c9a5e833}
             0 0 28px #d67fae;
     }
 }
+/* PUZZLE COMPLETION CELEBRATION OVERLAY */
+#celebration {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 24px;
+    background: rgba(48, 24, 62, .55);
+    backdrop-filter: blur(9px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .65s ease, visibility .65s ease;
+}
+
+#celebration.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+.celebration-card {
+    width: min(100%, 380px);
+    padding: 35px 24px;
+    border-radius: 28px;
+    background: linear-gradient(145deg, #fffaff, #f8eafa);
+    text-align: center;
+    box-shadow: 0 20px 70px #30144055;
+    transform: scale(.75) translateY(25px);
+    opacity: 0;
+    transition: transform .65s cubic-bezier(.2,.8,.2,1),
+                opacity .65s ease;
+}
+
+#celebration.show .celebration-card {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+}
+
+.celebration-heart {
+    font-size: 55px;
+    animation: beat 1s infinite;
+}
+
+.celebration-card h2 {
+    font-size: 29px;
+    margin: 15px 0;
+}
+
+.celebration-card p {
+    margin-bottom: 18px;
+}
+
+#countdown {
+    font-size: 48px;
+    font-weight: 850;
+    color: #a66bc1;
+    margin: 12px 0;
+    animation: countdownPulse 1s ease-in-out infinite;
+}
+
+@keyframes countdownPulse {
+    50% { transform: scale(1.18); }
+}
+
+#celebration.hide {
+    opacity: 0;
+    visibility: hidden;
+}
+
+@media(prefers-reduced-motion:reduce) {
+    #celebration,
+    .celebration-card {
+        transition: none;
+    }
+}
 .tile:focus-visible{outline:3px solid #563078}
 .tile span{position:absolute;right:5px;bottom:4px;color:white;font-size:10px;text-shadow:0 1px 4px #0008}
 .puzzle-help{font-size:13px;margin:0 0 12px}
@@ -222,6 +298,25 @@ button:focus-visible {
 </head>
 <div id="confetti-container"></div>
 <body>
+    <div id="celebration">
+    <div class="celebration-card">
+        <div class="celebration-heart">💜</div>
+
+        <h2>You did it, My Ai!</h2>
+
+        <p>
+            You put every piece together…
+            just like all the little moments
+            that make us, us. 🥰
+        </p>
+
+        <div id="countdown">3</div>
+
+        <div class="small">
+            A little moment to celebrate our memory ✨
+        </div>
+    </div>
+</div>
 <main>
   <div class="top">A little surprise made with love</div>
   <div class="progress"><span id="progress"></span></div>
@@ -262,8 +357,7 @@ button:focus-visible {
     <h2>Your gift is waiting!</h2>
 
     <div class="choice-message">
-        <strong>One more tap, ai.
-        I made something special for you. 💜</strong>
+        <strong>One more tap, ai. I made something special for you. 💜</strong>
         Pick one that you love from the collection
         and show me the one you chose. 🥰
     </div>
@@ -372,14 +466,49 @@ function tapTile(slot){
     solved = true;
 
     $("puzzleStatus").textContent =
-        "You completed our picture! I have one last surprise… 💜";
+        "You completed our picture! 💜";
 
-    setTimeout(() => {
-        show("giftStep");
-        launchConfetti();
-    }, 900);
+    celebratePuzzle();
 }
   else $("puzzleStatus").textContent="Looking good! Keep going, ai. 💗";
+}
+function celebratePuzzle() {
+    const overlay = $("celebration");
+    const countdown = $("countdown");
+
+    let remaining = 5;
+
+    // Show celebration popup
+    overlay.classList.add("show");
+
+    countdown.textContent = remaining;
+
+    // Start countdown
+    const timer = setInterval(() => {
+        remaining--;
+
+        if (remaining > 0) {
+            countdown.textContent = remaining;
+        } else {
+            clearInterval(timer);
+
+            // Start confetti after 3 seconds
+            launchConfetti();
+
+            // Give the confetti a moment to appear
+            setTimeout(() => {
+
+                // Fade out celebration popup
+                overlay.classList.remove("show");
+
+                // Show gift screen after fade-out
+                setTimeout(() => {
+                    show("giftStep");
+                }, 700);
+
+            }, 1000);
+        }
+    }, 1000);
 }
 $("shuffle").addEventListener("click",startPuzzle);
 $("reset").addEventListener("click",()=>{order=[0,1,2,3,4,5,6,7,8];selected=null;solved=false;renderPuzzle();$("puzzleStatus").textContent="Find the right place for every piece 💜";});
