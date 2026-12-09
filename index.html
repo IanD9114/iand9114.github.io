@@ -1,524 +1,885 @@
+
 <!doctype html>
 <html lang="en">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#7d4ba8">
-<title>Ai 💜</title>
-<style>
-:root{--plum:#563078;--purple:#8052a6;--lav:#c9a5e8;--pink:#f7c9dc;--cream:#fff8fc;--ink:#442b50}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;font-family:ui-rounded,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:radial-gradient(circle at 15% 10%,#fbe1ee 0,transparent 35%),radial-gradient(circle at 90% 20%,#e6d4fa 0,transparent 38%),linear-gradient(135deg,#fff7fb,#f1e6fb);display:flex;justify-content:center;padding:24px 14px 48px}
-main{width:min(100%,520px)}
-.top{display:flex;justify-content:center;margin:6px 0 18px;color:#8b5ca7;font-size:13px;letter-spacing:3px;text-transform:uppercase}
-.panel{background:#ffffffd9;border:1px solid #fff;box-shadow:0 18px 55px #754b8520;border-radius:28px;padding:26px 22px;text-align:center;backdrop-filter:blur(12px)}
-h1{font-size:clamp(34px,9vw,48px);line-height:1.08;margin:8px 0;color:var(--plum)}
-h2{font-size:27px;margin:8px 0 10px;color:var(--plum)}
-p{line-height:1.6;color:#795f83;margin:8px 0 18px}
-.heart{font-size:35px;animation:beat 1.5s infinite}
-@keyframes beat{50%{transform:scale(1.16)}}
-button,input{font:inherit}
-input{width:100%;padding:15px 16px;border:1px solid #dfc8e9;border-radius:15px;background:#fffaff;color:var(--ink);outline:none;margin:8px 0 12px}
-input:focus{border-color:var(--purple);box-shadow:0 0 0 3px #c9a5e833}
-.btn{width:100%;border:0;border-radius:16px;padding:15px 18px;background:linear-gradient(110deg,#a66bc1,#d67fae);color:white;font-weight:750;box-shadow:0 9px 22px #a66bc13d;cursor:pointer}
-.btn:active{transform:scale(.985)}
-.small{font-size:12px;color:#9a82a2}
-.hidden{display:none!important}
-.error{min-height:20px;color:#bd477b;font-size:13px}
-.progress{height:6px;background:#f0e3f4;border-radius:99px;margin:0 0 20px;overflow:hidden}
-.progress span{display:block;height:100%;width:33%;background:linear-gradient(90deg,#a66bc1,#e59abf);transition:width .3s}
-.photo-wrap{margin:18px auto 14px;width:min(100%,390px);aspect-ratio:1;border-radius:19px;overflow:hidden;background:linear-gradient(135deg,#e9c9f5,#f8d8e7);display:grid;place-items:center}
-#puzzle{width:100%;height:100%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:3px;background:#fff}
-.tile{border:0;border-radius:5px;background-size:300% 300%;cursor:pointer;position:relative;min-width:0;min-height:0}
-/* SELECTED PUZZLE PIECE */
-.tile.selected {
-    outline: 4px solid #a66bc1;
-    outline-offset: -4px;
-    z-index: 5;
-    filter: brightness(1.2);
-    transform: scale(.94);
-    box-shadow:
-        inset 0 0 0 3px #ffffff,
-        0 0 15px #a66bc1,
-        0 0 25px #d67fae;
-    animation: selectedPulse .9s ease-in-out infinite alternate;
-}
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#7d4ba8">
 
-@keyframes selectedPulse {
-    from {
-        filter: brightness(1.08);
-        box-shadow:
-            inset 0 0 0 3px #ffffff,
-            0 0 10px #a66bc1;
-    }
-    to {
-        filter: brightness(1.3);
-        box-shadow:
-            inset 0 0 0 3px #ffffff,
-            0 0 20px #a66bc1,
-            0 0 28px #d67fae;
-    }
-}
-/* PUZZLE COMPLETION CELEBRATION OVERLAY */
-#celebration {
-    position: fixed;
-    inset: 0;
-    z-index: 10000;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 24px;
-    background: rgba(48, 24, 62, .55);
-    backdrop-filter: blur(9px);
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity .65s ease, visibility .65s ease;
-}
+    <title>Ai 💜</title>
 
-#celebration.show {
-    opacity: 1;
-    visibility: visible;
-}
+    <style>
+        /* ==============================
+           GLOBAL STYLES
+        ============================== */
 
-.celebration-card {
-    width: min(100%, 380px);
-    padding: 35px 24px;
-    border-radius: 28px;
-    background: linear-gradient(145deg, #fffaff, #f8eafa);
-    text-align: center;
-    box-shadow: 0 20px 70px #30144055;
-    transform: scale(.75) translateY(25px);
-    opacity: 0;
-    transition: transform .65s cubic-bezier(.2,.8,.2,1),
+        :root {
+            --plum: #563078;
+            --purple: #8052a6;
+            --lav: #c9a5e8;
+            --pink: #f7c9dc;
+            --cream: #fff8fc;
+            --ink: #442b50;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: ui-rounded, "Segoe UI", system-ui, sans-serif;
+            color: var(--ink);
+
+            background:
+                radial-gradient(circle at 15% 10%, #fbe1ee 0, transparent 35%),
+                radial-gradient(circle at 90% 20%, #e6d4fa 0, transparent 38%),
+                linear-gradient(135deg, #fff7fb, #f1e6fb);
+
+            display: flex;
+            justify-content: center;
+            padding: 24px 14px 48px;
+        }
+
+        main {
+            width: min(100%, 520px);
+        }
+
+        .top {
+            display: flex;
+            justify-content: center;
+            margin: 6px 0 18px;
+            color: #8b5ca7;
+            font-size: 13px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .panel {
+            background: #ffffffd9;
+            border: 1px solid #fff;
+            box-shadow: 0 18px 55px #754b8520;
+            border-radius: 28px;
+            padding: 26px 22px;
+            text-align: center;
+            backdrop-filter: blur(12px);
+        }
+
+        h1 {
+            font-size: clamp(34px, 9vw, 48px);
+            line-height: 1.08;
+            margin: 8px 0;
+            color: var(--plum);
+        }
+
+        h2 {
+            font-size: 27px;
+            margin: 8px 0 10px;
+            color: var(--plum);
+        }
+
+        p {
+            line-height: 1.6;
+            color: #795f83;
+            margin: 8px 0 18px;
+        }
+
+        .heart {
+            font-size: 35px;
+            animation: beat 1.5s infinite;
+        }
+
+        @keyframes beat {
+            50% {
+                transform: scale(1.16);
+            }
+        }
+
+        button,
+        input {
+            font: inherit;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px 16px;
+            border: 1px solid #dfc8e9;
+            border-radius: 15px;
+            background: #fffaff;
+            color: var(--ink);
+            outline: none;
+            margin: 8px 0 12px;
+        }
+
+        input:focus {
+            border-color: var(--purple);
+            box-shadow: 0 0 0 3px #c9a5e833;
+        }
+
+        .btn {
+            width: 100%;
+            border: 0;
+            border-radius: 16px;
+            padding: 15px 18px;
+            background: linear-gradient(110deg, #a66bc1, #d67fae);
+            color: white;
+            font-weight: 750;
+            box-shadow: 0 9px 22px #a66bc13d;
+            cursor: pointer;
+        }
+
+        .btn:active {
+            transform: scale(.985);
+        }
+
+        .small {
+            font-size: 12px;
+            color: #9a82a2;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .error {
+            min-height: 20px;
+            color: #bd477b;
+            font-size: 13px;
+        }
+
+        /* ==============================
+           PROGRESS BAR
+        ============================== */
+
+        .progress {
+            height: 6px;
+            background: #f0e3f4;
+            border-radius: 99px;
+            margin: 0 0 20px;
+            overflow: hidden;
+        }
+
+        .progress span {
+            display: block;
+            height: 100%;
+            width: 33%;
+            background: linear-gradient(90deg, #a66bc1, #e59abf);
+            transition: width .3s;
+        }
+
+        /* ==============================
+           PUZZLE
+        ============================== */
+
+        .photo-wrap {
+            margin: 18px auto 14px;
+            width: min(100%, 390px);
+            aspect-ratio: 1;
+            border-radius: 19px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #e9c9f5, #f8d8e7);
+            display: grid;
+            place-items: center;
+        }
+
+        #puzzle {
+            width: 100%;
+            height: 100%;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 3px;
+            background: #fff;
+        }
+
+        .tile {
+            border: 0;
+            border-radius: 5px;
+            background-size: 300% 300%;
+            cursor: pointer;
+            position: relative;
+            min-width: 0;
+            min-height: 0;
+        }
+
+        /* SELECTED PUZZLE PIECE */
+
+        .tile.selected {
+            outline: 4px solid #a66bc1;
+            outline-offset: -4px;
+            z-index: 5;
+            filter: brightness(1.2);
+            transform: scale(.94);
+
+            box-shadow:
+                inset 0 0 0 3px #ffffff,
+                0 0 15px #a66bc1,
+                0 0 25px #d67fae;
+
+            animation: selectedPulse .9s ease-in-out infinite alternate;
+        }
+
+        @keyframes selectedPulse {
+            from {
+                filter: brightness(1.08);
+
+                box-shadow:
+                    inset 0 0 0 3px #ffffff,
+                    0 0 10px #a66bc1;
+            }
+
+            to {
+                filter: brightness(1.3);
+
+                box-shadow:
+                    inset 0 0 0 3px #ffffff,
+                    0 0 20px #a66bc1,
+                    0 0 28px #d67fae;
+            }
+        }
+
+        .tile:focus-visible {
+            outline: 3px solid #563078;
+        }
+
+        .tile span {
+            position: absolute;
+            right: 5px;
+            bottom: 4px;
+            color: white;
+            font-size: 10px;
+            text-shadow: 0 1px 4px #0008;
+        }
+
+        .puzzle-help {
+            font-size: 13px;
+            margin: 0 0 12px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .actions button {
+            flex: 1;
+            border: 1px solid #dec8e8;
+            background: #fff8ff;
+            color: var(--plum);
+            padding: 12px;
+            border-radius: 13px;
+            font-weight: 650;
+            cursor: pointer;
+        }
+
+        /* ==============================
+           CELEBRATION OVERLAY
+        ============================== */
+
+        #celebration {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+            background: rgba(48, 24, 62, .55);
+            backdrop-filter: blur(9px);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity .65s ease, visibility .65s ease;
+        }
+
+        #celebration.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .celebration-card {
+            width: min(100%, 380px);
+            padding: 35px 24px;
+            border-radius: 28px;
+            background: linear-gradient(145deg, #fffaff, #f8eafa);
+            text-align: center;
+            box-shadow: 0 20px 70px #30144055;
+            transform: scale(.75) translateY(25px);
+            opacity: 0;
+
+            transition:
+                transform .65s cubic-bezier(.2, .8, .2, 1),
                 opacity .65s ease;
-}
+        }
 
-#celebration.show .celebration-card {
-    transform: scale(1) translateY(0);
-    opacity: 1;
-}
+        #celebration.show .celebration-card {
+            transform: scale(1) translateY(0);
+            opacity: 1;
+        }
 
-.celebration-heart {
-    font-size: 55px;
-    animation: beat 1s infinite;
-}
+        .celebration-heart {
+            font-size: 55px;
+            animation: beat 1s infinite;
+        }
 
-.celebration-card h2 {
-    font-size: 29px;
-    margin: 15px 0;
-}
+        .celebration-card h2 {
+            font-size: 29px;
+            margin: 15px 0;
+        }
 
-.celebration-card p {
-    margin-bottom: 18px;
-}
+        .celebration-card p {
+            margin-bottom: 18px;
+        }
 
-#countdown {
-    font-size: 48px;
-    font-weight: 850;
-    color: #a66bc1;
-    margin: 12px 0;
-    animation: countdownPulse 1s ease-in-out infinite;
-}
+        #countdown {
+            font-size: 48px;
+            font-weight: 850;
+            color: #a66bc1;
+            margin: 12px 0;
+            animation: countdownPulse 1s ease-in-out infinite;
+        }
 
-@keyframes countdownPulse {
-    50% { transform: scale(1.18); }
-}
+        @keyframes countdownPulse {
+            50% {
+                transform: scale(1.18);
+            }
+        }
 
-#celebration.hide {
-    opacity: 0;
-    visibility: hidden;
-}
+        #celebration.hide {
+            opacity: 0;
+            visibility: hidden;
+        }
 
-@media(prefers-reduced-motion:reduce) {
-    #celebration,
-    .celebration-card {
-        transition: none;
-    }
-}
-.tile:focus-visible{outline:3px solid #563078}
-.tile span{position:absolute;right:5px;bottom:4px;color:white;font-size:10px;text-shadow:0 1px 4px #0008}
-.puzzle-help{font-size:13px;margin:0 0 12px}
-.actions{display:flex;gap:10px;margin-top:12px}
-.actions button{flex:1;border:1px solid #dec8e8;background:#fff8ff;color:var(--plum);padding:12px;border-radius:13px;font-weight:650;cursor:pointer}
-.gift{font-size:76px;margin:18px 0;animation:float 2.2s ease-in-out infinite}
+        @media (prefers-reduced-motion: reduce) {
+            #celebration,
+            .celebration-card {
+                transition: none;
+            }
+        }
 
-.choice-message {
-    background: linear-gradient(135deg, #f8eafa, #fff0f6);
-    border: 1px dashed #c69ad9;
-    border-radius: 16px;
-    padding: 16px;
-    margin: 18px 0;
-    color: #70458c;
-    font-size: 14px;
-    line-height: 1.6;
-}
+        /* ==============================
+           GIFT SECTION
+        ============================== */
 
-.choice-message strong {
-    display: block;
-    font-size: 16px;
-    margin-bottom: 5px;
-    color: #563078;
-}
+        .gift {
+            font-size: 76px;
+            margin: 18px 0;
+            animation: float 2.2s ease-in-out infinite;
+        }
 
-@keyframes float{50%{transform:translateY(-8px)}}
-.note{background:#fff6fb;border:1px dashed #d7b4e5;border-radius:16px;padding:14px;margin:15px 0;color:#795f83;font-size:13px}
-footer{text-align:center;color:#a58eae;font-size:11px;letter-spacing:1.5px;margin-top:20px}
+        .choice-message {
+            background: linear-gradient(135deg, #f8eafa, #fff0f6);
+            border: 1px dashed #c69ad9;
+            border-radius: 16px;
+            padding: 16px;
+            margin: 18px 0;
+            color: #70458c;
+            font-size: 14px;
+            line-height: 1.6;
+        }
 
-/* BUTTON ANIMATIONS */
-button {
-    position: relative;
-    overflow: hidden;
-    isolation: isolate;
-    transition:
-        transform .25s ease,
-        box-shadow .25s ease,
-        filter .25s ease;
-}
+        .choice-message strong {
+            display: block;
+            font-size: 16px;
+            margin-bottom: 5px;
+            color: #563078;
+        }
 
-/* Shimmer sweep for main and puzzle-control buttons */
-.btn,
-.actions button {
-    position: relative;
-}
+        @keyframes float {
+            50% {
+                transform: translateY(-8px);
+            }
+        }
 
-.btn::after,
-.actions button::after {
-    content: "";
-    position: absolute;
-    top: -50%;
-    left: -100%;
-    width: 45%;
-    height: 200%;
-    background: linear-gradient(
-        110deg,
-        transparent,
-        rgba(255,255,255,.55),
-        transparent
-    );
-    transform: skewX(-22deg);
-    animation: buttonShimmer 3.5s ease-in-out infinite;
-    pointer-events: none;
-}
+        .note {
+            background: #fff6fb;
+            border: 1px dashed #d7b4e5;
+            border-radius: 16px;
+            padding: 14px;
+            margin: 15px 0;
+            color: #795f83;
+            font-size: 13px;
+        }
 
-@keyframes buttonShimmer {
-    0%, 55% {
-        left: -100%;
-    }
-    100% {
-        left: 160%;
-    }
-}
+        /* ==============================
+           FOOTER
+        ============================== */
 
-/* Hover animation */
-@media (hover: hover) {
-    button:hover {
-        transform: translateY(-3px) scale(1.02);
-        filter: brightness(1.06);
-    }
+        footer {
+            text-align: center;
+            color: #a58eae;
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            margin-top: 20px;
+        }
 
-    .btn:hover {
-        box-shadow:
-            0 12px 28px #a66bc166,
-            0 0 15px #dca8ee55;
-    }
+        /* ==============================
+           BUTTON ANIMATIONS
+        ============================== */
 
-    .actions button:hover {
-        background: linear-gradient(110deg, #f8eafa, #ffeaf4);
-        box-shadow: 0 7px 17px #a66bc12b;
-    }
+        button {
+            position: relative;
+            overflow: hidden;
+            isolation: isolate;
 
-    .tile:hover {
-        filter: brightness(1.12);
-        box-shadow: inset 0 0 0 3px #ffffffaa;
-    }
-}
+            transition:
+                transform .25s ease,
+                box-shadow .25s ease,
+                filter .25s ease;
+        }
 
-/* Press / click feedback */
-button:active {
-    transform: scale(.95);
-    filter: brightness(.95);
-}
+        .btn,
+        .actions button {
+            position: relative;
+        }
 
-/* Keyboard accessibility */
-button:focus-visible {
-    outline: 3px solid #a66bc1;
-    outline-offset: 4px;
-}
+        .btn::after,
+        .actions button::after {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -100%;
+            width: 45%;
+            height: 200%;
 
-/* Gentle glow on the main buttons */
-.btn {
-    animation: buttonGlow 2.8s ease-in-out infinite;
-}
+            background: linear-gradient(
+                110deg,
+                transparent,
+                rgba(255, 255, 255, .55),
+                transparent
+            );
 
-@keyframes buttonGlow {
-    0%, 100% {
-        box-shadow: 0 9px 22px #a66bc13d;
-    }
-    50% {
-        box-shadow:
-            0 10px 28px #a66bc166,
-            0 0 14px #dca8ee55;
-    }
-}
-/* CONFETTI CELEBRATION */
-#confetti-container {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    overflow: hidden;
-    z-index: 9999;
-}
+            transform: skewX(-22deg);
+            animation: buttonShimmer 3.5s ease-in-out infinite;
+            pointer-events: none;
+        }
 
-.confetti {
-    position: absolute;
-    top: -20px;
-    width: 9px;
-    height: 14px;
-    opacity: 0;
-    border-radius: 2px;
-    animation: confettiFall linear forwards;
-}
+        @keyframes buttonShimmer {
+            0%,
+            55% {
+                left: -100%;
+            }
 
-@keyframes confettiFall {
-    0% {
-        transform: translate3d(0, -20px, 0) rotate(0deg);
-        opacity: 1;
-    }
-    85% {
-        opacity: 1;
-    }
-    100% {
-        transform: translate3d(var(--drift), 110vh, 0)
-                   rotate(var(--spin));
-        opacity: 0;
-    }
-}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+            100% {
+                left: 160%;
+            }
+        }
 
+        /* Hover animation */
 
-/* HANDWRITTEN LOVE LETTER */
-.letter-paper {
-    position: relative;
-    overflow: hidden;
-    margin: 22px auto;
-    padding: 32px 23px;
-    text-align: left;
-    border-radius: 5px 15px 5px 15px;
-    background:
-        repeating-linear-gradient(
-            transparent,
-            transparent 31px,
-            #d8c5d9 32px
-        ),
-        linear-gradient(135deg, #fffdf0, #f8eedb);
-    box-shadow:
-        0 12px 30px #56307820,
-        inset 0 0 25px #d6b98c30;
-    border-left: 5px solid #d8b9a0;
-    transform: rotate(-1deg);
-}
+        @media (hover: hover) {
+            button:hover {
+                transform: translateY(-3px) scale(1.02);
+                filter: brightness(1.06);
+            }
 
-.letter-paper::before {
-    content: "💜";
-    position: absolute;
-    top: 12px;
-    right: 15px;
-    font-size: 21px;
-    opacity: .65;
-}
+            .btn:hover {
+                box-shadow:
+                    0 12px 28px #a66bc166,
+                    0 0 15px #dca8ee55;
+            }
 
-.letter-date {
-    font-family: "Segoe Print", "Comic Sans MS", cursive;
-    color: #a17b9c;
-    font-size: 13px;
-    margin-bottom: 24px;
-}
+            .actions button:hover {
+                background: linear-gradient(110deg, #f8eafa, #ffeaf4);
+                box-shadow: 0 7px 17px #a66bc12b;
+            }
 
-.letter-paper h2 {
-    font-family: "Segoe Print", "Comic Sans MS", cursive;
-    font-size: 27px;
-    color: #70458c;
-    margin-bottom: 20px;
-}
+            .tile:hover {
+                filter: brightness(1.12);
+                box-shadow: inset 0 0 0 3px #ffffffaa;
+            }
+        }
 
-.letter-text {
-    font-family: "Segoe Print", "Bradley Hand",
-                 "Comic Sans MS", cursive;
-    font-size: 16px;
-    line-height: 32px;
-    color: #624b65;
-    white-space: pre-line;
-    margin: 0;
-}
+        /* Press / click feedback */
 
-.letter-signature {
-    font-family: "Segoe Print", "Bradley Hand",
-                 "Comic Sans MS", cursive;
-    text-align: right;
-    color: #a66bc1;
-    font-size: 19px;
-    font-weight: bold;
-    margin-top: 25px;
-}
+        button:active {
+            transform: scale(.95);
+            filter: brightness(.95);
+        }
 
-.letter-heart {
-    text-align: center;
-    font-size: 24px;
-    margin: 15px 0;
-}
+        /* Keyboard accessibility */
 
-#messageStep {
-    animation: letterAppear .8s ease both;
-}
+        button:focus-visible {
+            outline: 3px solid #a66bc1;
+            outline-offset: 4px;
+        }
 
-@keyframes letterAppear {
-    from {
-        opacity: 0;
-        transform: translateY(20px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
+        /* Gentle glow on the main buttons */
 
+        .btn {
+            animation: buttonGlow 2.8s ease-in-out infinite;
+        }
 
-/* LOVE LETTER REVEAL ANIMATION */
+        @keyframes buttonGlow {
+            0%,
+            100% {
+                box-shadow: 0 9px 22px #a66bc13d;
+            }
 
-.letter-paper {
-    opacity: 0;
-    transform: translateY(25px) rotate(-1deg);
-}
+            50% {
+                box-shadow:
+                    0 10px 28px #a66bc166,
+                    0 0 14px #dca8ee55;
+            }
+        }
 
-#messageStep.reveal-active .letter-paper {
-    animation: paperReveal 1s ease forwards;
-}
+        /* ==============================
+           CONFETTI CELEBRATION
+        ============================== */
 
-@keyframes paperReveal {
-    0% {
-        opacity: 0;
-        transform: translateY(25px) rotate(-3deg) scale(.96);
-    }
-    100% {
-        opacity: 1;
-        transform: translateY(0) rotate(-1deg) scale(1);
-    }
-}
+        #confetti-container {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 9999;
+        }
 
-/* Letter heading */
-#messageStep.reveal-active .letter-paper h2 {
-    opacity: 0;
-    animation: textReveal .8s ease forwards;
-    animation-delay: .8s;
-}
+        .confetti {
+            position: absolute;
+            top: -20px;
+            width: 9px;
+            height: 14px;
+            opacity: 0;
+            border-radius: 2px;
+            animation: confettiFall linear forwards;
+        }
 
-/* Individual paragraphs */
-#messageStep.reveal-active .letter-text {
-    opacity: 0;
-    animation: textReveal 1s ease forwards;
-    animation-delay: 1.5s;
-}
+        @keyframes confettiFall {
+            0% {
+                transform: translate3d(0, -20px, 0) rotate(0deg);
+                opacity: 1;
+            }
 
-/* Date */
-#messageStep.reveal-active .letter-date {
-    opacity: 0;
-    animation: textReveal .7s ease forwards;
-    animation-delay: .5s;
-}
+            85% {
+                opacity: 1;
+            }
 
-/* Signature */
-#messageStep.reveal-active .letter-signature {
-    opacity: 0;
-    animation: textReveal 1s ease forwards;
-    animation-delay: 3.5s;
-}
+            100% {
+                transform:
+                    translate3d(var(--drift), 110vh, 0)
+                    rotate(var(--spin));
+                opacity: 0;
+            }
+        }
 
-/* Heart */
-#messageStep.reveal-active .letter-heart {
-    opacity: 0;
-    animation: heartReveal 1s ease forwards;
-    animation-delay: 4.3s;
-}
+        /* ==============================
+           HANDWRITTEN LOVE LETTER
+        ============================== */
 
-@keyframes textReveal {
-    from {
-        opacity: 0;
-        transform: translateY(12px);
-        filter: blur(5px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-        filter: blur(0);
-    }
-}
+        .letter-paper {
+            position: relative;
+            overflow: hidden;
+            margin: 22px auto;
+            padding: 32px 23px;
+            text-align: left;
+            border-radius: 5px 15px 5px 15px;
 
-@keyframes heartReveal {
-    0% {
-        opacity: 0;
-        transform: scale(.3);
-    }
-    70% {
-        opacity: 1;
-        transform: scale(1.3);
-    }
-    100% {
-        opacity: 1;
-        transform: scale(1);
-    }
-}
+            background:
+                repeating-linear-gradient(
+                    transparent,
+                    transparent 31px,
+                    #d8c5d9 32px
+                ),
+                linear-gradient(135deg, #fffdf0, #f8eedb);
 
+            box-shadow:
+                0 12px 30px #56307820,
+                inset 0 0 25px #d6b98c30;
 
-</style>
+            border-left: 5px solid #d8b9a0;
+            transform: rotate(-1deg);
+        }
+
+        .letter-paper::before {
+            content: "💜";
+            position: absolute;
+            top: 12px;
+            right: 15px;
+            font-size: 21px;
+            opacity: .65;
+        }
+
+        .letter-date {
+            font-family: "Segoe Print", "Comic Sans MS", cursive;
+            color: #a17b9c;
+            font-size: 13px;
+            margin-bottom: 24px;
+        }
+
+        .letter-paper h2 {
+            font-family: "Segoe Print", "Comic Sans MS", cursive;
+            font-size: 27px;
+            color: #70458c;
+            margin-bottom: 20px;
+        }
+
+        .letter-text {
+            font-family:
+                "Segoe Print",
+                "Bradley Hand",
+                "Comic Sans MS",
+                cursive;
+
+            font-size: 16px;
+            line-height: 32px;
+            color: #624b65;
+            white-space: pre-line;
+            margin: 0;
+        }
+
+        .letter-signature {
+            font-family:
+                "Segoe Print",
+                "Bradley Hand",
+                "Comic Sans MS",
+                cursive;
+
+            text-align: right;
+            color: #a66bc1;
+            font-size: 19px;
+            font-weight: bold;
+            margin-top: 25px;
+        }
+
+        .letter-heart {
+            text-align: center;
+            font-size: 24px;
+            margin: 15px 0;
+        }
+
+        #messageStep {
+            animation: letterAppear .8s ease both;
+        }
+
+        @keyframes letterAppear {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ==============================
+           LOVE LETTER REVEAL ANIMATION
+        ============================== */
+
+        .letter-paper {
+            opacity: 0;
+            transform: translateY(25px) rotate(-1deg);
+        }
+
+        #messageStep.reveal-active .letter-paper {
+            animation: paperReveal 1s ease forwards;
+        }
+
+        @keyframes paperReveal {
+            0% {
+                opacity: 0;
+                transform: translateY(25px) rotate(-3deg) scale(.96);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0) rotate(-1deg) scale(1);
+            }
+        }
+
+        /* Letter heading */
+
+        #messageStep.reveal-active .letter-paper h2 {
+            opacity: 0;
+            animation: textReveal .8s ease forwards;
+            animation-delay: .8s;
+        }
+
+        /* Individual paragraphs */
+
+        #messageStep.reveal-active .letter-text {
+            opacity: 0;
+            animation: textReveal 1s ease forwards;
+            animation-delay: 1.5s;
+        }
+
+        /* Date */
+
+        #messageStep.reveal-active .letter-date {
+            opacity: 0;
+            animation: textReveal .7s ease forwards;
+            animation-delay: .5s;
+        }
+
+        /* Signature */
+
+        #messageStep.reveal-active .letter-signature {
+            opacity: 0;
+            animation: textReveal 1s ease forwards;
+            animation-delay: 3.5s;
+        }
+
+        /* Heart */
+
+        #messageStep.reveal-active .letter-heart {
+            opacity: 0;
+            animation: heartReveal 1s ease forwards;
+            animation-delay: 4.3s;
+        }
+
+        @keyframes textReveal {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+                filter: blur(5px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+                filter: blur(0);
+            }
+        }
+
+        @keyframes heartReveal {
+            0% {
+                opacity: 0;
+                transform: scale(.3);
+            }
+
+            70% {
+                opacity: 1;
+                transform: scale(1.3);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* REDUCED MOTION */
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+    </style>
 </head>
-<div id="confetti-container"></div>
+
 <body>
+
+    <!-- CONFETTI CONTAINER -->
+
+    <div id="confetti-container"></div>
+
+    <!-- PUZZLE CELEBRATION OVERLAY -->
+
     <div id="celebration">
-    <div class="celebration-card">
-        <div class="celebration-heart">💜</div>
+        <div class="celebration-card">
 
-        <h2>You did it, My Ai!</h2>
+            <div class="celebration-heart">💜</div>
 
-        <p>
-            You put every piece together…
-            just like all the little moments
-            that make us, us. 🥰
-        </p>
+            <h2>You did it, My Ai!</h2>
 
-        <div id="countdown">3</div>
+            <p>
+                You put every piece together…
+                just like all the little moments
+                that make us, us. 🥰
+            </p>
 
-        <div class="small">
-            A little moment to celebrate our memory ✨
+            <div id="countdown">3</div>
+
+            <div class="small">
+                A little moment to celebrate our memory ✨
+            </div>
+
         </div>
     </div>
-</div>
-<main>
-  <div class="top">A little surprise made with love</div>
-  <div class="progress"><span id="progress"></span></div>
 
-  <section class="panel" id="welcome">
-    <div class="heart">💜</div>
-    <h1>For My Ai</h1>
-    <p>I made a little journey for you.<br>Ready to unlock a memory? ✨</p>
-    <p><strong>First, one little question...</strong><br>Enter our special 6-digit PIN</p>
-    <input id="anniversary" type="text" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="It's our Date!" aria-label="Anniversary date">
-    <button class="btn" id="unlock">Unlock our little surprise 💌</button>
-    <div class="error" id="error"></div>
-    <div class="small">A little secret only we know 💗</div>
-  </section>
+    <!-- MAIN CONTENT -->
 
+    <main>
 
-<section class="panel hidden" id="messageStep">
-    <div class="heart">💌</div>
-    <h2>A Little Letter for You</h2>
-    <p>Before we put our memory back together...</p>
+        <div class="top">
+            A little surprise made with love
+        </div>
 
-    <div class="letter-paper">
-        <div class="letter-date">A little note, just for you...</div>
+        <div class="progress">
+            <span id="progress"></span>
+        </div>
 
-        <h2>Happy 19th Monthsary, Ai!</h2>
+        <!-- ==============================
+             WELCOME / PIN SECTION
+        ============================== -->
 
-        <p class="letter-text">You know, sometimes I find it hard to put everything I feel into words. 
+        <section class="panel" id="welcome">
+
+            <div class="heart">💜</div>
+
+            <h1>For My Ai</h1>
+
+            <p>
+                I made a little journey for you.<br>
+                Ready to unlock a memory? ✨
+            </p>
+
+            <p>
+                <strong>First, one little question...</strong><br>
+                Enter our special 6-digit PIN
+            </p>
+
+            <input
+                id="anniversary"
+                type="text"
+                inputmode="numeric"
+                maxlength="6"
+                autocomplete="off"
+                placeholder="It's our Date!"
+                aria-label="Anniversary date"
+            >
+
+            <button class="btn" id="unlock">
+                Unlock our little surprise 💌
+            </button>
+
+            <div class="error" id="error"></div>
+
+            <div class="small">
+                A little secret only we know 💗
+            </div>
+
+        </section>
+
+        <!-- ==============================
+             LOVE LETTER SECTION
+        ============================== -->
+
+        <section class="panel hidden" id="messageStep">
+
+            <div class="heart">💌</div>
+
+            <h2>A Little Letter for You</h2>
+
+            <p>
+                Before we put our memory back together...
+            </p>
+
+            <div class="letter-paper">
+
+                <div class="letter-date">
+                    A little note, just for you...
+                </div>
+
+                <h2>Happy 19th Monthsary, Ai!</h2>
+
+                <p class="letter-text">You know, sometimes I find it hard to put everything I feel into words. 
 
 Hindi ko din alam minsan paano ko maipakita sayo na mahal kita hehehehe, kaya gusto ko ma surprise nalang kita, kaso lagi mo ako nahuhuli. Kaya ito naisip ko, gawing medyo unique hehehe.
 
@@ -528,219 +889,462 @@ No matter what life brings, I hope we continue choosing each other, making memor
 
 I'm so lucky and blessed to have you. 💜</p>
 
-        <div class="letter-signature">
-            Always yours,<br>
-            Ianymous 💜
-        </div>
+                <div class="letter-signature">
+                    Always yours,<br>
+                    Ianymous 💜
+                </div>
 
-        <div class="letter-heart">♡</div>
-    </div>
+                <div class="letter-heart">
+                    ♡
+                </div>
 
-    <button class="btn" id="continuePuzzle">
-        Continue to Our Memory 🧩
-    </button>
+            </div>
 
-    <p class="small">There's one more little surprise waiting for you. 🥰</p>
-</section>
+            <button class="btn" id="continuePuzzle">
+                Continue to Our Memory 🧩
+            </button>
 
-  <section class="panel hidden" id="puzzleStep">
-    <div class="heart">🧩</div>
-    <h2>Our Little Memory</h2>
-    <p>Put our picture back together. Tap two pieces to swap them!</p>
-    <div class="photo-wrap"><div id="puzzle" aria-label="3 by 3 photo puzzle"></div></div>
-    <div class="puzzle-help" id="puzzleStatus">Find the right place for every piece 💜</div>
-    <div class="actions"><button id="shuffle">Shuffle again</button><button id="reset">Reset puzzle</button></div>
-  </section>
+            <p class="small">
+                There's one more little surprise waiting for you. 🥰
+            </p>
 
-  
-<section class="panel hidden" id="giftStep">
-    <div class="gift">🎁</div>
+        </section>
 
-    <h2>Your gift is waiting!</h2>
+        <!-- ==============================
+             PUZZLE SECTION
+        ============================== -->
 
-    <div class="choice-message">
-        <strong>One more tap, ai. I made something special for you. 💜</strong>
-        Pick one that you love from the collection
-        and show me the one you chose. 🥰
-    </div>
+        <section class="panel hidden" id="puzzleStep">
 
-    <button class="btn" id="openGift">
-        Choose Your Gift 💝
-    </button>
+            <div class="heart">🧩</div>
 
-    <div class="note">
-        No matter how many pieces life gives us,
-        I'll always choose to put ours together.
-    </div>
-</section>
+            <h2>Our Little Memory</h2>
 
-  <footer>MADE WITH LOVE · JUST FOR YOU 💜</footer>
-</main>
-<script>
-/* PERSONALIZE THESE SETTINGS BEFORE PUBLISHING */
-const ANNIVERSARY_PIN = "051125"; // Your special 6-digit PIN
-const GIFT_URL = "https://www.cln.com.ph/collections/cln-ballerinas";
-const PHOTO_FILE = "our-photo.jpg"; // Put your couple photo beside index.html
+            <p>
+                Put our picture back together.
+                Tap two pieces to swap them!
+            </p>
 
-const $ = id => document.getElementById(id);
-const sections = ["welcome","messageStep","puzzleStep","giftStep"];
+            <div class="photo-wrap">
+                <div id="puzzle" aria-label="3 by 3 photo puzzle"></div>
+            </div>
 
-function show(id){
-    sections.forEach(s =>
-        $(s).classList.toggle("hidden", s !== id)
-    );
+            <div class="puzzle-help" id="puzzleStatus">
+                Find the right place for every piece 💜
+            </div>
 
-    $("progress").style.width =
-        id === "welcome" ? "25%" :
-        id === "messageStep" ? "50%" :
-        id === "puzzleStep" ? "75%" : "100%";
+            <div class="actions">
+                <button id="shuffle">Shuffle again</button>
+                <button id="reset">Reset puzzle</button>
+            </div>
 
-    if (id === "messageStep") {
-        const message = $("messageStep");
+        </section>
 
-        message.classList.remove("reveal-active");
+        <!-- ==============================
+             GIFT SECTION
+        ============================== -->
 
-        void message.offsetWidth;
+        <section class="panel hidden" id="giftStep">
 
-        message.classList.add("reveal-active");
-    }
+            <div class="gift">🎁</div>
 
-    window.scrollTo({top:0,behavior:"smooth"});
-}
+            <h2>Your gift is waiting!</h2>
 
-$("unlock").addEventListener("click",()=>{
-  const entered=$("anniversary").value.replace(/\D/g,"");
-  const expected=ANNIVERSARY_PIN.replace(/\D/g,"");
-  if(!expected){$("error").textContent="The website creator still needs to set your PIN. 💜";return;}
-  if(entered!==expected){$("error").textContent="Not quite, love. Try our special date again. 💗";return;}
-  $("error").textContent=""; show("messageStep");
-});
-$("continuePuzzle").addEventListener("click",()=>{
-    show("puzzleStep");
-    startPuzzle();
-});
-$("anniversary").addEventListener("keydown",e=>{if(e.key==="Enter")$("unlock").click();});
-$("openGift").addEventListener("click",()=>{
-  if(!/^https?:\/\//i.test(GIFT_URL)||GIFT_URL==="https://example.com"){alert("The website creator still needs to add your gift link. 💜");return;}
-  window.open(GIFT_URL,"_blank","noopener,noreferrer");
-});
-/* CONFETTI CELEBRATION */
-function launchConfetti() {
-    const container = $("confetti-container");
-    const colors = [
-        "#a66bc1",
-        "#d67fae",
-        "#f7c9dc",
-        "#c9a5e8",
-        "#ffd166",
-        "#ffffff"
-    ];
+            <div class="choice-message">
 
-    container.innerHTML = "";
+                <strong>
+                    One more tap, ai. I made something special for you. 💜
+                </strong>
 
-    for (let i = 0; i < 140; i++) {
-        const piece = document.createElement("div");
-        piece.className = "confetti";
+                Pick one that you love from the collection
+                and show me the one you chose. 🥰
 
-        piece.style.left = Math.random() * 100 + "vw";
-        piece.style.backgroundColor =
-            colors[Math.floor(Math.random() * colors.length)];
+            </div>
 
-        piece.style.setProperty(
-            "--drift",
-            (Math.random() * 240 - 120) + "px"
-        );
+            <button class="btn" id="openGift">
+                Choose Your Gift 💝
+            </button>
 
-        piece.style.setProperty(
-            "--spin",
-            (Math.random() * 1440 - 720) + "deg"
-        );
+            <div class="note">
+                No matter how many pieces life gives us,
+                I'll always choose to put ours together.
+            </div>
 
-        piece.style.animationDuration =
-            (3 + Math.random() * 3) + "s";
+        </section>
 
-        piece.style.animationDelay =
-            (Math.random() * 1.5) + "s";
+        <!-- FOOTER -->
 
-        container.appendChild(piece);
-    }
+        <footer>
+            MADE WITH LOVE · JUST FOR YOU 💜
+        </footer>
 
-    setTimeout(() => {
-        container.innerHTML = "";
-    }, 7000);
-}
-let order=[],selected=null,solved=false;
-const puzzle=$("puzzle");
-function startPuzzle(){
-  order=[0,1,2,3,4,5,6,7,8];for(let i=order.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
-  if(order.every((v,i)=>v===i))[order[0],order[1]]=[order[1],order[0]];
-  selected=null;solved=false;renderPuzzle();
-}
-function renderPuzzle(){
-  puzzle.innerHTML="";
-  order.forEach((piece,slot)=>{
-    const b=document.createElement("button");b.className="tile"+(selected===slot?" selected":"");b.type="button";
-    const x=piece%3,y=Math.floor(piece/3);
-    b.style.backgroundImage=`url("${PHOTO_FILE}")`;b.style.backgroundPosition=`${x*50}% ${y*50}%`;
-    b.setAttribute("aria-label",`Puzzle piece ${piece+1}`);
-    b.addEventListener("click",()=>tapTile(slot));puzzle.appendChild(b);
-  });
-}
-function tapTile(slot){
-  if(solved)return;
-  if(selected===null){selected=slot;renderPuzzle();return;}
-  if(selected===slot){selected=null;renderPuzzle();return;}
-  [order[selected],order[slot]]=[order[slot],order[selected]];selected=null;renderPuzzle();
-  if(order.every((v,i)=>v===i)){
-    solved = true;
+    </main>
 
-    $("puzzleStatus").textContent =
-        "You completed our picture! 💜";
+    <!-- ==============================
+         JAVASCRIPT
+    ============================== -->
 
-    celebratePuzzle();
-}
-  else $("puzzleStatus").textContent="Looking good! Keep going, ai. 💗";
-}
-function celebratePuzzle() {
-    const overlay = $("celebration");
-    const countdown = $("countdown");
+    <script>
 
-    let remaining = 5;
+        /* PERSONALIZE THESE SETTINGS BEFORE PUBLISHING */
 
-    // Show celebration popup
-    overlay.classList.add("show");
+        const ANNIVERSARY_PIN = "051125"; // Your special 6-digit PIN
 
-    countdown.textContent = remaining;
+        const GIFT_URL = "https://www.cln.com.ph/collections/cln-ballerinas";
 
-    // Start countdown
-    const timer = setInterval(() => {
-        remaining--;
+        const PHOTO_FILE = "our-photo.jpg"; // Put your couple photo beside index.html
 
-        if (remaining > 0) {
-            countdown.textContent = remaining;
-        } else {
-            clearInterval(timer);
 
-            // Start confetti after 3 seconds
-            launchConfetti();
+        /* ==============================
+           GENERAL ELEMENTS AND NAVIGATION
+        ============================== */
 
-            // Give the confetti a moment to appear
+        const $ = id => document.getElementById(id);
+
+        const sections = [
+            "welcome",
+            "messageStep",
+            "puzzleStep",
+            "giftStep"
+        ];
+
+        function show(id) {
+
+            sections.forEach(s =>
+                $(s).classList.toggle("hidden", s !== id)
+            );
+
+            $("progress").style.width =
+                id === "welcome" ? "25%" :
+                id === "messageStep" ? "50%" :
+                id === "puzzleStep" ? "75%" : "100%";
+
+            if (id === "messageStep") {
+
+                const message = $("messageStep");
+
+                message.classList.remove("reveal-active");
+
+                void message.offsetWidth;
+
+                message.classList.add("reveal-active");
+            }
+
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+        }
+
+
+        /* ==============================
+           PIN UNLOCK
+        ============================== */
+
+        $("unlock").addEventListener("click", () => {
+
+            const entered = $("anniversary").value.replace(/\D/g, "");
+
+            const expected = ANNIVERSARY_PIN.replace(/\D/g, "");
+
+            if (!expected) {
+                $("error").textContent = "The website creator still needs to set your PIN. 💜";
+                return;
+            }
+
+            if (entered !== expected) {
+                $("error").textContent = "Not quite, love. Try our special date again. 💗";
+                return;
+            }
+
+            $("error").textContent = "";
+
+            show("messageStep");
+        });
+
+
+        /* ==============================
+           LETTER TO PUZZLE NAVIGATION
+        ============================== */
+
+        $("continuePuzzle").addEventListener("click", () => {
+
+            show("puzzleStep");
+
+            startPuzzle();
+        });
+
+
+        $("anniversary").addEventListener("keydown", e => {
+
+            if (e.key === "Enter") {
+                $("unlock").click();
+            }
+
+        });
+
+
+        /* ==============================
+           GIFT BUTTON
+        ============================== */
+
+        $("openGift").addEventListener("click", () => {
+
+            if (
+                !/^https?:\/\//i.test(GIFT_URL) ||
+                GIFT_URL === "https://example.com"
+            ) {
+                alert("The website creator still needs to add your gift link. 💜");
+                return;
+            }
+
+            window.open(GIFT_URL, "_blank", "noopener,noreferrer");
+        });
+
+
+        /* ==============================
+           CONFETTI CELEBRATION
+        ============================== */
+
+        function launchConfetti() {
+
+            const container = $("confetti-container");
+
+            const colors = [
+                "#a66bc1",
+                "#d67fae",
+                "#f7c9dc",
+                "#c9a5e8",
+                "#ffd166",
+                "#ffffff"
+            ];
+
+            container.innerHTML = "";
+
+            for (let i = 0; i < 140; i++) {
+
+                const piece = document.createElement("div");
+
+                piece.className = "confetti";
+
+                piece.style.left = Math.random() * 100 + "vw";
+
+                piece.style.backgroundColor =
+                    colors[Math.floor(Math.random() * colors.length)];
+
+                piece.style.setProperty(
+                    "--drift",
+                    (Math.random() * 240 - 120) + "px"
+                );
+
+                piece.style.setProperty(
+                    "--spin",
+                    (Math.random() * 1440 - 720) + "deg"
+                );
+
+                piece.style.animationDuration =
+                    (3 + Math.random() * 3) + "s";
+
+                piece.style.animationDelay =
+                    (Math.random() * 1.5) + "s";
+
+                container.appendChild(piece);
+            }
+
             setTimeout(() => {
 
-                // Fade out celebration popup
-                overlay.classList.remove("show");
+                container.innerHTML = "";
 
-                // Show gift screen after fade-out
-                setTimeout(() => {
-                    show("giftStep");
-                }, 700);
+            }, 7000);
+        }
+
+
+        /* ==============================
+           PUZZLE LOGIC
+        ============================== */
+
+        let order = [],
+            selected = null,
+            solved = false;
+
+        const puzzle = $("puzzle");
+
+
+        function startPuzzle() {
+
+            order = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+
+            for (let i = order.length - 1; i > 0; i--) {
+
+                let j = Math.floor(Math.random() * (i + 1));
+
+                [order[i], order[j]] = [order[j], order[i]];
+            }
+
+            if (order.every((v, i) => v === i)) {
+                [order[0], order[1]] = [order[1], order[0]];
+            }
+
+            selected = null;
+            solved = false;
+
+            renderPuzzle();
+        }
+
+
+        function renderPuzzle() {
+
+            puzzle.innerHTML = "";
+
+            order.forEach((piece, slot) => {
+
+                const b = document.createElement("button");
+
+                b.className = "tile" + (selected === slot ? " selected" : "");
+
+                b.type = "button";
+
+                const x = piece % 3;
+                const y = Math.floor(piece / 3);
+
+                b.style.backgroundImage = `url("${PHOTO_FILE}")`;
+
+                b.style.backgroundPosition = `${x * 50}% ${y * 50}%`;
+
+                b.setAttribute("aria-label", `Puzzle piece ${piece + 1}`);
+
+                b.addEventListener("click", () => tapTile(slot));
+
+                puzzle.appendChild(b);
+            });
+        }
+
+
+        function tapTile(slot) {
+
+            if (solved) return;
+
+            if (selected === null) {
+
+                selected = slot;
+
+                renderPuzzle();
+
+                return;
+            }
+
+            if (selected === slot) {
+
+                selected = null;
+
+                renderPuzzle();
+
+                return;
+            }
+
+            [order[selected], order[slot]] = [order[slot], order[selected]];
+
+            selected = null;
+
+            renderPuzzle();
+
+            if (order.every((v, i) => v === i)) {
+
+                solved = true;
+
+                $("puzzleStatus").textContent =
+                    "You completed our picture! 💜";
+
+                celebratePuzzle();
+
+            } else {
+
+                $("puzzleStatus").textContent =
+                    "Looking good! Keep going, ai. 💗";
+            }
+        }
+
+
+        /* ==============================
+           PUZZLE COMPLETION CELEBRATION
+        ============================== */
+
+        function celebratePuzzle() {
+
+            const overlay = $("celebration");
+
+            const countdown = $("countdown");
+
+            let remaining = 5;
+
+            // Show celebration popup
+
+            overlay.classList.add("show");
+
+            countdown.textContent = remaining;
+
+            // Start countdown
+
+            const timer = setInterval(() => {
+
+                remaining--;
+
+                if (remaining > 0) {
+
+                    countdown.textContent = remaining;
+
+                } else {
+
+                    clearInterval(timer);
+
+                    // Start confetti after 3 seconds
+
+                    launchConfetti();
+
+                    // Give the confetti a moment to appear
+
+                    setTimeout(() => {
+
+                        // Fade out celebration popup
+
+                        overlay.classList.remove("show");
+
+                        // Show gift screen after fade-out
+
+                        setTimeout(() => {
+
+                            show("giftStep");
+
+                        }, 700);
+
+                    }, 1000);
+                }
 
             }, 1000);
         }
-    }, 1000);
-}
-$("shuffle").addEventListener("click",startPuzzle);
-$("reset").addEventListener("click",()=>{order=[0,1,2,3,4,5,6,7,8];selected=null;solved=false;renderPuzzle();$("puzzleStatus").textContent="Find the right place for every piece 💜";});
-</script>
+
+
+        /* ==============================
+           PUZZLE CONTROL BUTTONS
+        ============================== */
+
+        $("shuffle").addEventListener("click", startPuzzle);
+
+        $("reset").addEventListener("click", () => {
+
+            order = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+
+            selected = null;
+
+            solved = false;
+
+            renderPuzzle();
+
+            $("puzzleStatus").textContent =
+                "Find the right place for every piece 💜";
+        });
+
+    </script>
+
 </body>
 </html>
